@@ -1,0 +1,92 @@
+# Integracao Codex + Autodesk Inventor via COM
+
+Ponte somente leitura para o Codex ler o documento aberto no Inventor:
+nome do arquivo, tipo, Part Number, material, iProperties e parametros.
+
+## Por que a ponte existe
+
+Dentro do sandbox, o executor do Codex roda em integridade **Baixa**
+(`S-1-16-4096`) e nao enxerga o Inventor aberto em integridade **Media**.
+`Marshal.GetActiveObject('Inventor.Application')` retorna
+`MK_E_UNAVAILABLE` (`0x800401E3`), mesmo com usuario e sessao corretos.
+
+A ponte roda fora do sandbox, em integridade Media, e conecta via COM
+na instancia do Inventor ja aberta.
+
+> Nao abra o Codex/ChatGPT como administrador. Integridade Alta tambem
+> cria desencontro com o Inventor em Media e pode bloquear a conexao COM.
+
+## Pre-requisitos
+
+- Windows com Autodesk Inventor instalado e aberto, com uma peca ativa.
+- Codex local instalado.
+- Windows PowerShell 5.1 (`powershell.exe`). Nao use `pwsh`:
+  `Marshal.GetActiveObject` nao existe no .NET moderno.
+
+## Instalacao passo a passo
+
+### 1. Coloque o Codex em Acesso completo
+
+Na caixa de mensagem do Codex, clique no modo de permissao
+(ex.: "Solicitar aprovacao") e escolha **Acesso completo**.
+
+### 2. Instale os arquivos
+
+Opcao A, pelo instalador, no PowerShell 5.1 sem administrador:
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File .\instalar.ps1
+```
+
+Opcao B, colando este prompt no Codex:
+
+```text
+Instale a ponte somente leitura: crie %USERPROFILE%\.codex\ponte_inventor.ps1
+usando Windows PowerShell 5.1 e Marshal.GetActiveObject('Inventor.Application'),
+com comandos listar e ativo, saida JSON, lendo nome, tipo, Part Number,
+material, iProperties e parametros, sem salvar/editar/exportar/fechar nada.
+Crie ou atualize %USERPROFILE%\.codex\AGENTS.md com a regra de executar a
+ponte diretamente, sem aprovacao e sem administrador, chamando:
+powershell.exe -ExecutionPolicy Bypass -File %USERPROFILE%\.codex\ponte_inventor.ps1 <comando>
+Mostre os caminhos criados.
+```
+
+### 3. Acesso total sem aprovacoes (decisao do usuario/empresa)
+
+Faca backup e adicione ao `%USERPROFILE%\.codex\config.toml`:
+
+```toml
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+```
+
+### 4. Teste
+
+Com o Inventor aberto e uma peca ativa:
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File %USERPROFILE%\.codex\ponte_inventor.ps1 listar
+powershell.exe -ExecutionPolicy Bypass -File %USERPROFILE%\.codex\ponte_inventor.ps1 ativo
+```
+
+Resultado esperado do `ativo`: JSON com arquivo, tipo, Part Number,
+material, iProperties e parametros do documento ativo.
+
+Ou peca ao Codex: "Leia a peca aberta no Inventor e retorne nome,
+Part Number e material."
+
+## Troubleshooting
+
+| Erro | Causa provavel | Correcao |
+|---|---|---|
+| `Marshal` nao contem `GetActiveObject` | PowerShell 7/`pwsh` | Use `powershell.exe` 5.1 |
+| `MK_E_UNAVAILABLE` `0x800401E3` | Sandbox integridade Baixa, Inventor fechado ou usuario/sessao diferente | Acesso completo, Inventor aberto, mesmo usuario, sem administrador |
+| Pedido de aprovacao rejeitado, `sandbox_approval: false` | Politica granular bloqueia aprovacao pontual | Habilitar `sandbox_approval` ou usar Acesso completo |
+| Script bloqueado ao executar | Politica de execucao do PowerShell | Chamar com `-ExecutionPolicy Bypass` no processo |
+
+## Cuidados
+
+- A ponte e somente leitura: nunca salva, edita, exporta ou fecha documentos.
+- Peca antiga de teste: ao fechar, escolha **nao salvar** para nao migrar o arquivo.
+- Acesso total (`danger-full-access` + `approval_policy = "never"`) e
+  decisao e responsabilidade de quem instala.

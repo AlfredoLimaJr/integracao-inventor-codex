@@ -1,0 +1,6 @@
+# Trecho para %USERPROFILE%\.codex\config.toml
+# Acesso total sem aprovacoes: decisao e responsabilidade do usuario/empresa.
+# Faca backup do config.toml antes de alterar.
+
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
