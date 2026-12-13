@@ -10,11 +10,12 @@ Dentro do sandbox, o executor do Codex roda em integridade **Baixa**
 `Marshal.GetActiveObject('Inventor.Application')` retorna
 `MK_E_UNAVAILABLE` (`0x800401E3`), mesmo com usuario e sessao corretos.
 
-A ponte roda fora do sandbox, em integridade Media, e conecta via COM
-na instancia do Inventor ja aberta.
+A ponte roda fora do sandbox e conecta via COM na instancia do Inventor
+ja aberta.
 
-> Nao abra o Codex/ChatGPT como administrador. Integridade Alta tambem
-> cria desencontro com o Inventor em Media e pode bloquear a conexao COM.
+> Procedimento validado em 13/12/2026 no PC do Levi: o ChatGPT/Codex
+> foi aberto em modo administrador ("Executar como administrador") e
+> colocado em Acesso completo. Foi assim que a leitura funcionou.
 
 ## Pre-requisitos
 
@@ -25,14 +26,16 @@ na instancia do Inventor ja aberta.
 
 ## Instalacao passo a passo
 
-### 1. Coloque o Codex em Acesso completo
+### 1. Abra o Codex como administrador e coloque em Acesso completo
 
-Na caixa de mensagem do Codex, clique no modo de permissao
-(ex.: "Solicitar aprovacao") e escolha **Acesso completo**.
+Clique com o botao direito no ChatGPT/Codex e escolha
+**Executar como administrador**. Depois, na caixa de mensagem do Codex,
+clique no modo de permissao (ex.: "Solicitar aprovacao") e escolha
+**Acesso completo**.
 
 ### 2. Instale os arquivos
 
-Opcao A, pelo instalador, no PowerShell 5.1 sem administrador:
+Opcao A, pelo instalador, no PowerShell 5.1:
 
 ```powershell
 powershell.exe -ExecutionPolicy Bypass -File .\instalar.ps1
@@ -46,7 +49,7 @@ usando Windows PowerShell 5.1 e Marshal.GetActiveObject('Inventor.Application'),
 com comandos listar e ativo, saida JSON, lendo nome, tipo, Part Number,
 material, iProperties e parametros, sem salvar/editar/exportar/fechar nada.
 Crie ou atualize %USERPROFILE%\.codex\AGENTS.md com a regra de executar a
-ponte diretamente, sem aprovacao e sem administrador, chamando:
+ponte diretamente, sem aprovacao, chamando:
 powershell.exe -ExecutionPolicy Bypass -File %USERPROFILE%\.codex\ponte_inventor.ps1 <comando>
 Mostre os caminhos criados.
 ```
@@ -80,7 +83,7 @@ Part Number e material."
 | Erro | Causa provavel | Correcao |
 |---|---|---|
 | `Marshal` nao contem `GetActiveObject` | PowerShell 7/`pwsh` | Use `powershell.exe` 5.1 |
-| `MK_E_UNAVAILABLE` `0x800401E3` | Sandbox integridade Baixa, Inventor fechado ou usuario/sessao diferente | Acesso completo, Inventor aberto, mesmo usuario, sem administrador |
+| `MK_E_UNAVAILABLE` `0x800401E3` | Sandbox integridade Baixa, Inventor fechado ou usuario/sessao diferente | Codex como administrador + Acesso completo, Inventor aberto, mesmo usuario |
 | Pedido de aprovacao rejeitado, `sandbox_approval: false` | Politica granular bloqueia aprovacao pontual | Habilitar `sandbox_approval` ou usar Acesso completo |
 | Script bloqueado ao executar | Politica de execucao do PowerShell | Chamar com `-ExecutionPolicy Bypass` no processo |
 

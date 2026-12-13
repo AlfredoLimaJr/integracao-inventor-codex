@@ -5,7 +5,7 @@
   Requer Windows PowerShell 5.1 (powershell.exe), nao pwsh/PowerShell 7:
   Marshal.GetActiveObject nao existe no .NET moderno.
   Conecta na instancia do Inventor ja aberta do mesmo usuario/sessao,
-  em integridade Media. Nao abra o Codex como administrador.
+  Procedimento validado: Codex aberto como administrador, em Acesso completo.
   Nunca salva, edita, exporta ou fecha documentos.
 .EXAMPLE
   powershell.exe -ExecutionPolicy Bypass -File .\ponte_inventor.ps1 listar
@@ -25,7 +25,7 @@ try {
     [pscustomobject]@{
         erro = 'Nao foi possivel conectar ao Inventor aberto via COM.'
         detalhe = $_.Exception.Message
-        dica = 'Confirme: Inventor aberto, mesmo usuario, Windows PowerShell 5.1, Codex fora do sandbox de integridade Baixa e sem administrador.'
+        dica = 'Confirme: Inventor aberto, mesmo usuario, Windows PowerShell 5.1, Codex aberto como administrador, em Acesso completo, fora do sandbox de integridade Baixa.'
     } | ConvertTo-Json -Depth 4
     exit 1
 }

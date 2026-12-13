@@ -1,7 +1,7 @@
 # Inventor aberto
 
 Para qualquer pedido sobre o Autodesk Inventor aberto, execute a ponte
-somente leitura diretamente, sem pedir aprovacao e sem administrador:
+somente leitura diretamente, sem pedir aprovacao (Codex aberto como administrador, em Acesso completo):
 
 ```powershell
 powershell.exe -ExecutionPolicy Bypass -File %USERPROFILE%\.codex\ponte_inventor.ps1 listar

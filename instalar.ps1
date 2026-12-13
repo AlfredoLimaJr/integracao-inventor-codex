@@ -1,6 +1,6 @@
 <#
   Instalador da ponte Inventor <-> Codex.
-  Rode no Windows PowerShell 5.1, sem administrador:
+  Rode no Windows PowerShell 5.1:
   powershell.exe -ExecutionPolicy Bypass -File .\instalar.ps1
 #>
 $ErrorActionPreference = 'Stop'
