@@ -93,3 +93,23 @@ Part Number e material."
 - Peca antiga de teste: ao fechar, escolha **nao salvar** para nao migrar o arquivo.
 - Acesso total (`danger-full-access` + `approval_policy = "never"`) e
   decisao e responsabilidade de quem instala.
+
+## Criacao de peca via COM (segundo plano)
+
+Alem de ler o Inventor aberto, e possivel criar peca do zero via COM, sem
+interface. Teste registrado: bucha Ø40 mm, furo passante Ø16 mm, altura
+12 mm, salva como `Bucha teste MCP.ipt` (61.440 bytes), volume medido
+12,6669 cm3 conferido contra o cilindro anular.
+
+O script `Criar-Bucha.ps1` tenta reutilizar uma sessao COM acessivel com
+`GetActiveObject`; se retornar `MK_E_UNAVAILABLE` (0x800401E3), inicia o
+Inventor com `New-Object -ComObject Inventor.Application`, `Visible = $false`,
+cria a peca invisivel com `Documents.Add(12290, '', $false)`, modela por
+sketch + extrusao, verifica o volume e salva. Nao chama `Quit`, para nao
+fechar um Inventor que ja estava aberto.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Criar-Bucha.ps1 -OutputDirectory .\outputs
+```
+
+Saida em JSON com caminho, tamanho, volume e se o Inventor foi iniciado via COM.
